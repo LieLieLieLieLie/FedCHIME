@@ -1,0 +1,22 @@
+# data, results and trained networks
+/data/
+/outputs*/
+/results*/
+/logs/
+*.pth
+*.pkl
+*.npy
+*.npz
+*.part
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

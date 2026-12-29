@@ -1,0 +1,8 @@
+# Python 3.9; the first line adds the index with the CUDA 11.8 build of PyTorch
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.0.0+cu118
+numpy==1.24.3
+scipy==1.13.1
+pandas==2.2.2
+matplotlib==3.9.4
+pynvml==11.5.0
