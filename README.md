@@ -85,6 +85,16 @@ The pipeline targets a memory budget of 90% of the GPU, including other applicat
 
 After stage 0, `python tests.py` also checks with the trained networks that no forecast uses later origins, that sensor-level results do not depend on the joint coupling, and that the validation losses stored with the checkpoints are reproduced.
 
+After stages 0 and 4, run the additional numerical checks with the same output folder.
+
+```bash
+python check_theory.py
+```
+
+For the validation-selected backbone at seed 0 on each network, the script compares predicted relative standard deviations with the 200 repeated sketches saved by stage 4 for each width. It uses the fixed horizon-12 direction in Fig. 9(e), before spectral fitting. The Monte Carlo estimates are printed for comparison, without a pass/fail threshold.
+
+The script also conditions the fitted Gaussian by a dense solve at four test origins per network. It checks the unscaled conditional mean and covariance against additive fusion, then compares calibrated total variances across all 12 horizons using all sensors and the causal scale history. These checks use saved checkpoints and require no retraining.
+
 After stage 0, you can repeat a single comparison using saved networks.
 
 ```
@@ -113,7 +123,7 @@ To draw selected figures, run `python plots.py fig_gain fig_rules` with the desi
 | `fhf.py` | federated hierarchical forecasting with MinT reconciliation from raw residuals |
 | `data.py`, `download_data.py` | data sets, owners, windows; download and checksums |
 | `suites.py`, `run_all.py`, `pipeline.py` | job lists, resumable runner, complete workflow |
-| `theory.py`, `post.py`, `cost.py`, `mc_error.py` | checks of the theory, data of the figures, timing, Monte Carlo error |
+| `theory.py`, `check_theory.py`, `post.py`, `cost.py`, `mc_error.py` | checks of the theory, data of the figures, timing, Monte Carlo error |
 | `rescore.py`, `infer.py` | aggregation without empty targets, paired moving-block bootstrap |
 | `tables.py`, `plots.py`, `facts.py` | tables, figures, and numbers of the paper |
 | `pilot_autofed.py` | validation comparison of two normalizations for AutoFed (`python pilot_autofed.py`, trains ten networks) |
