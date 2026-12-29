@@ -37,7 +37,16 @@ def compare(ds, a, b, metric):
     da, db = (f(a, m), f(b, m)) if m else [torch.as_tensor(es_valid(ds)[1], device=DEV).double().expand_as(na)] * 2
     org = a[0]["es_org" if metric == "ES" else "org"]
     assert all(np.array_equal(org, z["es_org" if metric == "ES" else "org"]) for z in a + b)
-    T, step = na.shape[1], float(np.median(np.diff(org)))
+    T = na.shape[1]
+    if T < 2:
+        raise ValueError(f"{ds} {metric}: at least two test origins are required")
+    step = float(np.median(np.diff(org)))
+    longest = max(1, round(max(DAYS) * META[ds]["spd"] / step))
+    if longest > T:
+        raise ValueError(
+            f"{ds} {metric}: the {max(DAYS)}-day bootstrap needs a block of {longest} origins, "
+            f"but only {T} are available. Use the full test period or choose shorter blocks in DAYS."
+        )
     red = lambda q: 100 * (1 - (q[0] / q[1]) / (q[2] / q[3]))
     X = torch.stack([na, da, nb, db])                                                      # 4, seeds, T
     point = red(X.sum(-1))
